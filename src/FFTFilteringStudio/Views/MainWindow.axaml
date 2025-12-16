@@ -1,0 +1,531 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:UltrasoundFFTStudio.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1800" d:DesignHeight="1000"
+        x:Class="UltrasoundFFTStudio.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Ultrasound FFT Filtering Studio — RF→IQ→B-mode Pipeline"
+        Width="1800" Height="1000"
+        MinWidth="1400" MinHeight="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#0D1117"
+        x:Name="MainWindowRoot">
+    
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+    
+    <Window.Styles>
+        <!-- Dark theme styles -->
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="#161B22"/>
+            <Setter Property="BorderBrush" Value="#30363D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+        
+        <Style Selector="Border.stage-panel">
+            <Setter Property="Background" Value="#0D1117"/>
+            <Setter Property="BorderBrush" Value="#21262D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+        
+        <Style Selector="TextBlock.header">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#58A6FF"/>
+        </Style>
+        
+        <Style Selector="TextBlock.section-title">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#8B949E"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        
+        <Style Selector="TextBlock.stage-label">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#58A6FF"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#C9D1D9"/>
+            <Setter Property="FontFamily" Value="JetBrains Mono, Consolas, monospace"/>
+        </Style>
+        
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#8B949E"/>
+        </Style>
+        
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#238636"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2EA043"/>
+        </Style>
+        
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="#21262D"/>
+            <Setter Property="Foreground" Value="#C9D1D9"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="BorderBrush" Value="#30363D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        
+        <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#30363D"/>
+        </Style>
+        
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#1F6FEB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#21262D"/>
+            <Setter Property="Foreground" Value="#C9D1D9"/>
+            <Setter Property="BorderBrush" Value="#30363D"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+        
+        <Style Selector="Slider">
+            <Setter Property="Foreground" Value="#58A6FF"/>
+        </Style>
+        
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="#0D1117"/>
+            <Setter Property="Foreground" Value="#C9D1D9"/>
+            <Setter Property="BorderBrush" Value="#30363D"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+        
+        <Style Selector="ProgressBar">
+            <Setter Property="Foreground" Value="#58A6FF"/>
+            <Setter Property="Background" Value="#21262D"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#161B22" Padding="20,14">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <TextBlock Text="🔬" FontSize="28" VerticalAlignment="Center"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Ultrasound FFT Filtering Studio" 
+                                   FontSize="18" FontWeight="Bold" Foreground="#C9D1D9"/>
+                        <TextBlock Text="RF → IQ → LPF → Envelope → B-mode Pipeline" 
+                                   FontSize="11" Foreground="#8B949E"/>
+                    </StackPanel>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="secondary" Command="{Binding ResetSettingsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="↺" FontSize="14"/>
+                            <TextBlock Text="Reset"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="secondary" 
+                            Command="{Binding SavePipelineSettingsCommand}"
+                            CommandParameter="{Binding $parent[Window]}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="💾"/>
+                            <TextBlock Text="Save Settings"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="accent" 
+                            Command="{Binding SaveBModeImageCommand}"
+                            CommandParameter="{Binding $parent[Window]}"
+                            IsEnabled="{Binding IsDatasetLoaded}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="📷"/>
+                            <TextBlock Text="Export B-mode"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        
+        <!-- Main Content -->
+        <Grid Grid.Row="1" ColumnDefinitions="340,*" Margin="12">
+            
+            <!-- Left Sidebar - Controls -->
+            <ScrollViewer Grid.Column="0" Margin="0,0,12,0">
+                <StackPanel Spacing="12">
+                    
+                    <!-- Dataset Selection -->
+                    <Border Classes="panel">
+                        <StackPanel>
+                            <TextBlock Classes="section-title" Text="📂 PICMUS Dataset"/>
+                            
+                            <ComboBox ItemsSource="{Binding AvailableDatasets}"
+                                      SelectedItem="{Binding SelectedDataset}"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="0,0,0,12">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Medium"/>
+                                            <TextBlock Text="{Binding Description}" 
+                                                       FontSize="10" Foreground="#6E7681"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            
+                            <Button Classes="primary" 
+                                    Command="{Binding LoadDatasetCommand}"
+                                    HorizontalAlignment="Stretch"
+                                    IsEnabled="{Binding !IsProcessing}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="📥"/>
+                                    <TextBlock Text="Load Dataset"/>
+                                </StackPanel>
+                            </Button>
+                            
+                            <ProgressBar Value="{Binding LoadProgress}"
+                                         Maximum="100"
+                                         IsVisible="{Binding IsProcessing}"
+                                         Margin="0,8,0,0"/>
+                            
+                            <!-- Dataset Info -->
+                            <Border Background="#0D1117" CornerRadius="4" Padding="10" Margin="0,12,0,0"
+                                    IsVisible="{Binding IsDatasetLoaded}">
+                                <TextBlock Text="{Binding DatasetInfo}" 
+                                           Classes="value"
+                                           FontSize="11"
+                                           Foreground="#8B949E"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- A-line Selection -->
+                    <Border Classes="panel" IsVisible="{Binding IsDatasetLoaded}">
+                        <StackPanel>
+                            <TextBlock Classes="section-title" Text="📍 A-line Selection"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                <TextBlock Classes="label" Text="Channel"/>
+                                <TextBlock Grid.Column="1" Classes="value" 
+                                           Text="{Binding SelectedChannel}"/>
+                            </Grid>
+                            <Slider Value="{Binding SelectedChannel}"
+                                    Minimum="0" Maximum="{Binding MaxChannels}"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Margin="0,0,0,12"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                <TextBlock Classes="label" Text="Plane Wave (Firing)"/>
+                                <TextBlock Grid.Column="1" Classes="value" 
+                                           Text="{Binding SelectedFiring}"/>
+                            </Grid>
+                            <Slider Value="{Binding SelectedFiring}"
+                                    Minimum="0" Maximum="{Binding MaxFirings}"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- IQ Demodulation Settings -->
+                    <Border Classes="panel" Background="#1A1F35" IsVisible="{Binding IsDatasetLoaded}">
+                        <StackPanel>
+                            <TextBlock Classes="section-title" Text="🎛️ IQ Demodulation" Foreground="#A371F7"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                <TextBlock Classes="label" Text="Center Frequency"/>
+                                <TextBlock Grid.Column="1" Classes="value" Foreground="#A371F7"
+                                           Text="{Binding CenterFrequencyMHz, StringFormat={}{0:F2} MHz}"/>
+                            </Grid>
+                            <Slider Value="{Binding CenterFrequencyMHz}"
+                                    Minimum="1" Maximum="15" 
+                                    SmallChange="0.1"
+                                    Margin="0,0,0,12"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                <TextBlock Classes="label" Text="Downsample Factor"/>
+                                <TextBlock Grid.Column="1" Classes="value"
+                                           Text="{Binding DownsampleFactor}"/>
+                            </Grid>
+                            <Slider Value="{Binding DownsampleFactor}"
+                                    Minimum="1" Maximum="8"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- LPF Settings -->
+                    <Border Classes="panel" Background="#1A2F1F" IsVisible="{Binding IsDatasetLoaded}">
+                        <StackPanel>
+                            <TextBlock Classes="section-title" Text="⚡ Low-Pass Filter" Foreground="#7EE787"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                <TextBlock Classes="label" Text="Cutoff Frequency"/>
+                                <TextBlock Grid.Column="1" Classes="value" Foreground="#7EE787"
+                                           Text="{Binding LpfCutoffMHz, StringFormat={}{0:F2} MHz}"/>
+                            </Grid>
+                            <Slider Value="{Binding LpfCutoffMHz}"
+                                    Minimum="0.1" Maximum="10"
+                                    SmallChange="0.1"
+                                    Margin="0,0,0,12"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                <TextBlock Classes="label" Text="Filter Order"/>
+                                <TextBlock Grid.Column="1" Classes="value"
+                                           Text="{Binding LpfOrder}"/>
+                            </Grid>
+                            <Slider Value="{Binding LpfOrder}"
+                                    Minimum="8" Maximum="256"
+                                    TickFrequency="8" IsSnapToTickEnabled="True"
+                                    Margin="0,0,0,12"/>
+                            
+                            <TextBlock Classes="label" Text="Window Type" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding WindowTypes}"
+                                      SelectedIndex="{Binding SelectedWindowTypeIndex}"
+                                      HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Beamforming Settings -->
+                    <Border Classes="panel" Background="#2F1A1A" IsVisible="{Binding IsDatasetLoaded}">
+                        <StackPanel>
+                            <TextBlock Classes="section-title" Text="🔊 DAS Beamforming" Foreground="#F97583"/>
+                            
+                            <TextBlock Classes="label" Text="Plane Wave Indices" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding SelectedPlaneWaveIndicesText}"
+                                     Watermark="e.g., 1, 38, 1-75, all"
+                                     Margin="0,0,0,8"/>
+                            
+                            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+                                <Button Classes="secondary" FontSize="10" Padding="8,4"
+                                        Command="{Binding ApplyQuickCompoundCommand}"
+                                        CommandParameter="single">1 PW</Button>
+                                <Button Classes="secondary" FontSize="10" Padding="8,4"
+                                        Command="{Binding ApplyQuickCompoundCommand}"
+                                        CommandParameter="3">3 PW</Button>
+                                <Button Classes="secondary" FontSize="10" Padding="8,4"
+                                        Command="{Binding ApplyQuickCompoundCommand}"
+                                        CommandParameter="11">11 PW</Button>
+                                <Button Classes="secondary" FontSize="10" Padding="8,4"
+                                        Command="{Binding ApplyQuickCompoundCommand}"
+                                        CommandParameter="all">All</Button>
+                            </StackPanel>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                <TextBlock Classes="label" Text="Dynamic Range"/>
+                                <TextBlock Grid.Column="1" Classes="value"
+                                           Text="{Binding DynamicRange, StringFormat={}{0:F0} dB}"/>
+                            </Grid>
+                            <Slider Value="{Binding DynamicRange}"
+                                    Minimum="20" Maximum="80"
+                                    TickFrequency="5"
+                                    Margin="0,0,0,12"/>
+                            
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                <TextBlock Classes="label" Text="Receive F-number"/>
+                                <TextBlock Grid.Column="1" Classes="value"
+                                           Text="{Binding ReceiveFNumber, StringFormat={}{0:F2}}"/>
+                            </Grid>
+                            <Slider Value="{Binding ReceiveFNumber}"
+                                    Minimum="0.5" Maximum="3"
+                                    SmallChange="0.25"
+                                    Margin="0,0,0,12"/>
+                            
+                            <TextBlock Classes="label" Text="Apodization" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding ApodizationTypes}"
+                                      SelectedIndex="{Binding SelectedApodizationIndex}"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="0,0,0,12"/>
+                            
+                            <TextBlock Classes="label" Text="Colormap" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding ColorMaps}"
+                                      SelectedIndex="{Binding SelectedColorMapIndex}"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="0,0,0,12"/>
+                            
+                            <Button Classes="primary" 
+                                    Command="{Binding RunBeamformingCommand}"
+                                    HorizontalAlignment="Stretch"
+                                    IsEnabled="{Binding !IsBeamforming}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="▶"/>
+                                    <TextBlock Text="Run Beamforming"/>
+                                </StackPanel>
+                            </Button>
+                            
+                            <ProgressBar Value="{Binding BeamformProgress}"
+                                         Maximum="100"
+                                         IsVisible="{Binding IsBeamforming}"
+                                         Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Quality Metrics -->
+                    <Border Classes="panel" Background="#1A1F2F" 
+                            IsVisible="{Binding IsDatasetLoaded}">
+                        <StackPanel>
+                            <TextBlock Classes="section-title" Text="📊 Quality Metrics" Foreground="#79C0FF"/>
+                            <TextBlock Text="{Binding ImageStatsText}"
+                                       Classes="value" FontSize="10"
+                                       TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <TextBlock Text="{Binding QualityMetricsText}"
+                                       Classes="value" FontSize="10"
+                                       TextWrapping="Wrap"
+                                       Foreground="#7EE787"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+            
+            <!-- Right Content - Pipeline Visualization -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                
+                <!-- Pipeline Flow Diagram -->
+                <Border Grid.Row="0" Classes="panel" Margin="0,0,0,12" Padding="12">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                        <Border Background="#1F3D5C" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="RF Signal" FontWeight="Bold" Foreground="#58A6FF"/>
+                        </Border>
+                        <TextBlock Text="→" FontSize="20" Foreground="#6E7681" VerticalAlignment="Center"/>
+                        <Border Background="#3D1F5C" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="IQ Demod" FontWeight="Bold" Foreground="#A371F7"/>
+                        </Border>
+                        <TextBlock Text="→" FontSize="20" Foreground="#6E7681" VerticalAlignment="Center"/>
+                        <Border Background="#1F3D2E" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="LPF" FontWeight="Bold" Foreground="#7EE787"/>
+                        </Border>
+                        <TextBlock Text="→" FontSize="20" Foreground="#6E7681" VerticalAlignment="Center"/>
+                        <Border Background="#3D2E1F" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="Envelope" FontWeight="Bold" Foreground="#FFA657"/>
+                        </Border>
+                        <TextBlock Text="→" FontSize="20" Foreground="#6E7681" VerticalAlignment="Center"/>
+                        <Border Background="#3D1F1F" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="Log Compress" FontWeight="Bold" Foreground="#F97583"/>
+                        </Border>
+                        <TextBlock Text="→" FontSize="20" Foreground="#6E7681" VerticalAlignment="Center"/>
+                        <Border Background="#2F3D1F" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="B-mode" FontWeight="Bold" Foreground="#9BE9A8"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                
+                <!-- Visualization Grid -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,300">
+                    
+                    <!-- Waveform/Spectrum Views -->
+                    <Grid Grid.Column="0" RowDefinitions="*,*" ColumnDefinitions="*,*" Margin="0,0,12,0">
+                        
+                        <!-- RF Signal & Spectrum -->
+                        <Border Grid.Row="0" Grid.Column="0" Classes="stage-panel" Margin="0,0,6,6">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Classes="stage-label" Text="🔹 Raw RF Signal"/>
+                                <Image Grid.Row="1" Source="{Binding RfWaveformImage}" Stretch="Uniform"/>
+                            </Grid>
+                        </Border>
+                        
+                        <Border Grid.Row="0" Grid.Column="1" Classes="stage-panel" Margin="6,0,0,6">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Classes="stage-label" Text="📊 RF Spectrum"/>
+                                <Image Grid.Row="1" Source="{Binding RfSpectrumImage}" Stretch="Uniform"/>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- IQ Signal & Spectrum -->
+                        <Border Grid.Row="1" Grid.Column="0" Classes="stage-panel" Margin="0,6,6,0">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Classes="stage-label" Text="🟣 IQ Demodulated" Foreground="#A371F7"/>
+                                <Image Grid.Row="1" Source="{Binding IqWaveformImage}" Stretch="Uniform"/>
+                            </Grid>
+                        </Border>
+                        
+                        <Border Grid.Row="1" Grid.Column="1" Classes="stage-panel" Margin="6,6,0,0">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Classes="stage-label" Text="📊 IQ Spectrum + LPF" Foreground="#A371F7"/>
+                                <Image Grid.Row="1" Source="{Binding IqSpectrumImage}" Stretch="Uniform"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    
+                    <!-- Right Column: B-mode + Additional Views -->
+                    <Grid Grid.Column="1" RowDefinitions="*,Auto,Auto">
+                        
+                        <!-- B-mode Image -->
+                        <Border Grid.Row="0" Classes="stage-panel">
+                            <Grid RowDefinitions="Auto,*">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Classes="stage-label" Text="🩺 B-mode Image" Foreground="#9BE9A8"/>
+                                    <TextBlock Text="(DAS Beamformed)" FontSize="10" Foreground="#6E7681" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Image Grid.Row="1" Source="{Binding BModeImage}" Stretch="Uniform"
+                                       Margin="4"/>
+                                <TextBlock Grid.Row="1" 
+                                           Text="Run beamforming to generate B-mode"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="#6E7681" FontSize="11"
+                                           IsVisible="{Binding BModeImage, Converter={x:Static ObjectConverters.IsNull}}"/>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- Filter Response -->
+                        <Border Grid.Row="1" Classes="stage-panel" Margin="0,8,0,0" Height="150">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Classes="stage-label" Text="📈 LPF Response" Foreground="#7EE787"/>
+                                <Image Grid.Row="1" Source="{Binding FilterResponseImage}" Stretch="Uniform"/>
+                            </Grid>
+                        </Border>
+                        
+                        <!-- I/Q Constellation -->
+                        <Border Grid.Row="2" Classes="stage-panel" Margin="0,8,0,0" Height="150">
+                            <Grid RowDefinitions="Auto,*">
+                                <TextBlock Classes="stage-label" Text="⭕ I/Q Constellation" Foreground="#A371F7"/>
+                                <Image Grid.Row="1" Source="{Binding IqConstellationImage}" Stretch="Uniform"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+        
+        <!-- Footer Status Bar -->
+        <Border Grid.Row="2" Background="#161B22" Padding="20,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Grid>
+                        <Ellipse Width="10" Height="10" Fill="#7EE787" 
+                                 IsVisible="{Binding !IsProcessing}"/>
+                        <Ellipse Width="10" Height="10" Fill="#FFA657"
+                                 IsVisible="{Binding IsProcessing}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding StatusText}" 
+                               Classes="value" FontSize="12"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16">
+                    <TextBlock Text="PICMUS Data" Classes="label" VerticalAlignment="Center"/>
+                    <TextBlock Text="•" Foreground="#6E7681" VerticalAlignment="Center"/>
+                    <TextBlock Text="FFT-based Signal Processing" Classes="label" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
